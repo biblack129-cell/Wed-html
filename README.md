@@ -37,4 +37,4 @@ cp .env.example .env
 - **Thiếu lệnh chạy thật và `.env.example`:** README chỉ ghi "cài đặt xong chạy" mà không có biến môi trường bắt buộc là nguyên nhân phổ biến nhất khiến người khác (hoặc chính bạn sau vài tháng) không dựng được môi trường.
 - **Liệt kê tính năng mơ hồ:** Viết "hiệu năng cao, dễ mở rộng" không có giá trị kiểm chứng; nên thay bằng giới hạn, kiến trúc hoặc ví dụ input/output.
 
-Nếu bạn dán thêm **tên dự án, stack, lệnh chạy và mục tiêu chính**, mình sẽ điền thẳng thành bản hoàn chỉnh cho repo của bạn.
+Nếu bạn dán thêm **toán, stack, lệnh chạy và mục tiêu chính**, mình sẽ điền thẳng thành bản hoàn chỉnh cho repo của bạn.

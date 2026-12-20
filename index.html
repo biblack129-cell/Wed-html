@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ôn Thi Toán Lớp 1 — Bộ 8 Đề</title>
+  <style>
+    :root { --bg:#f4f6f9; --card:#fff; --text:#18202a; --muted:#5c6b7a; --ok:#1b8a4b; --err:#c62828; --pri:#1f5eff; --bd:#dde3ea; }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text);padding:14px}
+    .wrap{max-width:860px;margin:0 auto;display:grid;gap:12px}
+    .card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:16px}
+    h1{margin:0 0 6px;font-size:20px}
+    .sub{margin:0;color:var(--muted);font-size:14px}
+    .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+    .pill{background:#eef2f7;border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600}
+    button,select,input{font:inherit}
+    select{padding:9px 12px;border-radius:10px;border:1px solid var(--bd);background:#fff;flex:1;min-width:220px}
+    button{border:0;border-radius:10px;padding:10px 14px;font-weight:600;cursor:pointer}
+    .btn-pri{background:var(--pri);color:#fff}
+    .btn-ok{background:var(--ok);color:#fff}
+    .btn-soft{background:#eef2f7;color:var(--text)}
+    .bar{height:8px;background:#e6ebf1;border-radius:999px;overflow:hidden;margin-top:8px}
+    .bar>i{display:block;height:100%;width:0;background:var(--pri);transition:.2s}
+    .q{border:1px solid var(--bd);border-radius:12px;padding:14px;margin-top:10px;background:#fcfdff}
+    .q-head{font-weight:700;margin-bottom:8px}
+    .opts{display:grid;gap:8px}
+    .opt{display:flex;align-items:center;gap:8px;padding:9px 12px;border:1px solid var(--bd);border-radius:10px;cursor:pointer;background:#fff}
+    .num-in{width:110px;padding:8px 10px;border:1px solid var(--bd);border-radius:8px}
+    .correct{border-color:var(--ok);background:#edf9f1}
+    .wrong{border-color:var(--err);background:#fdeeee}
+    .fb{margin-top:8px;font-size:13px;font-weight:600}
+    .err-box{color:var(--err);font-weight:600;padding:10px;background:#fdeeee;border-radius:10px}
+    .hist-item{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--bd);font-size:14px}
+    .hist-item:last-child{border-bottom:0}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card">
+    <h1>Toán Lớp 1 — Bộ 8 Đề Ôn Tập</h1>
+    <p class="sub">Trắc nghiệm, điền số/dấu, Đúng/Sai • Nộp bài xong tự động đảo ngược ngẫu nhiên thứ tự câu hỏi</p>
+    <div class="row">
+      <span class="pill" id="timer">00:00</span>
+      <span class="pill" id="status">Đang làm bài</span>
+      <span class="pill" id="scoreBox" style="display:none"></span>
+    </div>
+    <div class="row">
+      <label for="examSelect" style="font-weight:600">Chọn đề:</label>
+      <select id="examSelect"></select>
+    </div>
+    <div style="margin-top:10px">
+      <div style="display:flex;justify-content:space-between;font-size:13px">
+        <span id="progText">Đã làm: 0 / 0 câu</span>
+        <span id="progPct">0%</span>
+      </div>
+      <div class="bar"><i id="progBar"></i></div>
+    </div>
+    <div class="row">
+      <button class="btn-soft" id="btnShuffle" type="button">Đảo đề</button>
+      <button class="btn-soft" id="btnReset" type="button">Làm lại</button>
+      <button class="btn-ok" id="btnSubmit" type="button">Nộp bài &amp; Chấm điểm</button>
+    </div>
+  </div>
+
+  <div class="card" id="quizCard">
+    <div id="quizList"></div>
+  </div>
+
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+      <strong>Lịch sử làm bài (localStorage)</strong>
+      <button class="btn-soft" id="btnClearHist" type="button">Xóa lịch sử</button>
+    </div>
+    <div id="histList" style="margin-top:8px"></div>
+  </div>
+</div>
+
+<script>
+(function () {
+  const EXAMS = [
+    {
+      id: "de1", title: "Đề 1 — Ôn tập cuối HK1 (Phần II)",
+      questions: [
+        { type: "text", q: "5 + 4 = ?", ans: "9" },
+        { type: "text", q: "7 - 3 = ?", ans: "4" },
+        { type: "text", q: "1 + 6 = ?", ans: "7" },
+        { type: "text", q: "10 - 8 = ?", ans: "2" },
+        { type: "choice", q: "Điền dấu: 2 + 3 ... 6 - 1", opts: [">", "<", "="], ans: "=" },
+        { type: "choice", q: "Điền dấu: 7 - 1 ... 7 + 1", opts: [">", "<", "="], ans: "<" },
+        { type: "choice", q: "Điền dấu: 4 + 2 ... 2 + 4", opts: [">", "<", "="], ans: "=" },
+        { type: "choice", q: "Điền dấu: 8 - 3 ... 8 - 5", opts: [">", "<", "="], ans: ">" },
+        { type: "text", q: "Cho 5, 6, 3, 10. Số lớn nhất là:", ans: "10" },
+        { type: "text", q: "Cho 5, 6, 3, 10. Số bé nhất là:", ans: "3" }
+      ]
+    },
+    {
+      id: "de2", title: "Đề 2 — Kiểm tra giữa kì 1 (Đề 12)",
+      questions: [
+        { type: "choice", q: "7 + 2 ... 9 + 1", opts: ["A. >", "B. <", "C. ="], ans: "B. <" },
+        { type: "choice", q: "Số liền trước số 8 là:", opts: ["A. 8", "B. 7", "C. 2", "D. 5"], ans: "B. 7" },
+        { type: "choice", q: "Số liền sau số 9 là:", opts: ["A. 8", "B. 10", "C. 9", "D. 7"], ans: "B. 10" },
+        { type: "text", q: "3 + 2 = ?", ans: "5" },
+        { type: "text", q: "5 - 2 = ?", ans: "3" },
+        { type: "text", q: "6 + 2 = ?", ans: "8" },
+        { type: "text", q: "8 - 4 = ?", ans: "4" },
+        { type: "text", q: "Điền số: 8 + 2 - 5 =", ans: "5" }
+      ]
+    },
+    {
+      id: "de3", title: "Đề 3 — Kiểm tra giữa kì 1 (Số & Phép tính)",
+      questions: [
+        { type: "text", q: "Cho 2, 4, 1, 7, 9, 10. Các số lẻ là (cách nhau dấu phẩy):", ans: "1,7,9" },
+        { type: "text", q: "Điền số vào ô trống: 9 - 3 + 4 =", ans: "10" },
+        { type: "choice", q: "Điền dấu: 8 - 4 ... 9 - 5", opts: [">", "<", "="], ans: "=" },
+        { type: "choice", q: "Điền dấu: 4 + 3 ... 9", opts: [">", "<", "="], ans: "<" },
+        { type: "text", q: "An có 6 quả táo, Lan cho thêm 3 quả. Tổng cộng:", ans: "9" },
+        { type: "tf", q: "Đúng/Sai: Có 2 hình vuông trong hình bên", ans: "Đ" }
+      ]
+    },
+    {
+      id: "de4", title: "Đề 4 — Tách gộp & So sánh",
+      questions: [
+        { type: "text", q: "Cho 6, 0, 8, 4, 9, 2, 5. Số bé nhất là:", ans: "0" },
+        { type: "text", q: "Cho 6, 0, 8, 4, 9, 2, 5. Số lớn nhất là:", ans: "9" },
+        { type: "choice", q: "Điền dấu: 8 ... 9", opts: [">", "<", "="], ans: "<" },
+        { type: "choice", q: "Điền dấu: 4 ... 4", opts: [">", "<", "="], ans: "=" },
+        { type: "text", q: "An có 7 quả táo, cho bạn 2 quả. Còn lại:", ans: "5" },
+        { type: "choice", q: "Số nào lớn nhất trong 4, 5, 8, 7?", opts: ["A. 4", "B. 5", "C. 8", "D. 7"], ans: "C. 8" }
+      ]
+    },
+    {
+      id: "de5", title: "Đề 5 — Đề ôn giữa kì 1 (Lớp 1A)",
+      questions: [
+        { type: "choice", q: "Số lớn nhất trong 5, 0, 3, 8 là:", opts: ["A. 0", "B. 3", "C. 8", "D. 5"], ans: "C. 8" },
+        { type: "choice", q: "Kết quả 6 + 2 là:", opts: ["A. 7", "B. 8", "C. 9", "D. 6"], ans: "B. 8" },
+        { type: "text", q: "3 + ... = 7", ans: "4" },
+        { type: "text", q: "8 - ... = 4", ans: "4" },
+        { type: "tf", q: "4 + 1 = 5", ans: "Đ" },
+        { type: "tf", q: "8 - 4 = 3", ans: "S" }
+      ]
+    },
+    {
+      id: "de6", title: "Đề 6 — Trắc nghiệm & Tự luận (Lớp 1)",
+      questions: [
+        { type: "choice", q: "Số lớn nhất trong 4, 7, 1, 9 là:", opts: ["A. 1", "B. 4", "C. 9", "D. 7"], ans: "C. 9" },
+        { type: "choice", q: "Số bé nhất trong 6, 3, 8, 0 là:", opts: ["A. 0", "B. 3", "C. 6", "D. 8"], ans: "A. 0" },
+        { type: "choice", q: "Kết quả 8 - 3 là:", opts: ["A. 4", "B. 5", "C. 6", "D. 7"], ans: "B. 5" },
+        { type: "tf", q: "9 - 4 = 5", ans: "Đ" },
+        { type: "tf", q: "8 - 1 = 6", ans: "S" },
+        { type: "text", q: "5 + ... = 8", ans: "3" }
+      ]
+    },
+    {
+      id: "de7", title: "Đề 7 — Ôn thi cuối HK1 (Đề 4/10)",
+      questions: [
+        { type: "text", q: "4 + 5 = ?", ans: "9" },
+        { type: "text", q: "6 + ... = 9", ans: "3" },
+        { type: "text", q: "2 + 8 - 7 = ?", ans: "3" },
+        { type: "text", q: "9 + 1 - 6 = ?", ans: "4" },
+        { type: "choice", q: "6 ... 6 + 1 - 3", opts: [">", "<", "="], ans: ">" },
+        { type: "text", q: "Sắp xếp 4, 5, 10, 7 từ bé đến lớn:", ans: "4,5,7,10" }
+      ]
+    },
+    {
+      id: "de8", title: "Đề 8 — Ôn tập HK1 (Đề số 2)",
+      questions: [
+        { type: "choice", q: "Phép tính nào có kết quả lớn hơn 6?", opts: ["A. 3 + 3", "B. 8 - 2", "C. 6 + 4"], ans: "C. 6 + 4" },
+        { type: "choice", q: "Những số nào bé hơn 6?", opts: ["A. 4, 6, 9", "B. 3, 5, 2", "C. 6, 8, 3"], ans: "B. 3, 5, 2" },
+        { type: "choice", q: "Kết quả 8 + 1 - 4 là:", opts: ["A. 9", "B. 10", "C. 5"], ans: "C. 5" },
+        { type: "choice", q: "Mẹ cho Nam 5 cái bánh, ăn 2 cái. Còn lại:", opts: ["A. 2 cái bánh", "B. 3 cái bánh", "C. 4 cái bánh"], ans: "B. 3 cái bánh" },
+        { type: "tf", q: "Số nhỏ nhất có một chữ số là 0", ans: "Đ" }
+      ]
+    }
+  ];
+
+  const HIST_KEY = "toan1_history_v1";
+  const $ = (id) => document.getElementById(id);
+
+  let currentExam = EXAMS[0];
+  let order = [];
+  let answers = {};
+  let submitted = false;
+  let seconds = 0;
+  let timerId = null;
+
+  function norm(v) {
+    return String(v || "").trim().toLowerCase().replace(/\s+/g, "");
+  }
+
+  function shuffle(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  function reverseRandom(arr) {
+    const rev = arr.slice().reverse();
+    return Math.random() < 0.5 ? rev : shuffle(rev);
+  }
+
+  function startTimer() {
+    clearInterval(timerId);
+    timerId = setInterval(() => {
+      if (submitted) return;
+      seconds++;
+      const m = String(Math.floor(seconds / 60)).padStart(2, "0");
+      const s = String(seconds % 60).padStart(2, "0");
+      $("timer").textContent = `${m}:${s}`;
+    }, 1000);
+  }
+
+  function loadExam(examId, doShuffle = false) {
+    currentExam = EXAMS.find((e) => e.id === examId) || EXAMS[0];
+    const idxs = currentExam.questions.map((_, i) => i);
+    order = doShuffle ? shuffle(idxs) : idxs;
+    answers = {};
+    submitted = false;
+    seconds = 0;
+    $("timer").textContent = "00:00";
+    $("status").textContent = "Đang làm bài";
+    $("scoreBox").style.display = "none";
+    startTimer();
+    render();
+  }
+
+  function countAnswered() {
+    let c = 0;
+    currentExam.questions.forEach((q, i) => {
+      if (norm(answers[i]) !== "") c++;
+    });
+    return c;
+  }
+
+  function updateProgress() {
+    const total = currentExam.questions.length;
+    const done = countAnswered();
+    const pct = total ? Math.round((done / total) * 100) : 0;
+    $("progText").textContent = `Đã làm: ${done} / ${total} câu`;
+    $("progPct").textContent = `${pct}%`;
+    $("progBar").style.width = `${pct}%`;
+  }
+
+  function render() {
+    try {
+      const list = $("quizList");
+      list.innerHTML = "";
+      order.forEach((qIdx, pos) => {
+        const q = currentExam.questions[qIdx];
+        const box = document.createElement("div");
+        box.className = "q";
+
+        const head = document.createElement("div");
+        head.className = "q-head";
+        head.textContent = `Câu ${pos + 1}: ${q.q}`;
+        box.appendChild(head);
+
+        const userVal = answers[qIdx] || "";
+        const isCorrect = submitted && norm(userVal) === norm(q.ans);
+        if (submitted) box.classList.add(isCorrect ? "correct" : "wrong");
+
+        if (q.type === "choice") {
+          const wrap = document.createElement("div");
+          wrap.className = "opts";
+          q.opts.forEach((opt) => {
+            const lbl = document.createElement("label");
+            lbl.className = "opt";
+            const inp = document.createElement("input");
+            inp.type = "radio";
+            inp.name = `q_${qIdx}`;
+            inp.value = opt;
+            inp.checked = userVal === opt;
+            inp.disabled = submitted;
+            inp.onchange = () => { answers[qIdx] = opt; updateProgress(); };
+            lbl.append(inp, document.createTextNode(opt));
+            wrap.appendChild(lbl);
+          });
+          box.appendChild(wrap);
+        } else if (q.type === "tf") {
+          const wrap = document.createElement("div");
+          wrap.className = "row";
+          ["Đ", "S"].forEach((val) => {
+            const lbl = document.createElement("label");
+            lbl.className = "opt";
+            const inp = document.createElement("input");
+            inp.type = "radio";
+            inp.name = `q_${qIdx}`;
+            inp.value = val;
+            inp.checked = userVal === val;
+            inp.disabled = submitted;
+            inp.onchange = () => { answers[qIdx] = val; updateProgress(); };
+            lbl.append(inp, document.createTextNode(val === "Đ" ? "Đúng (Đ)" : "Sai (S)"));
+            wrap.appendChild(lbl);
+          });
+          box.appendChild(wrap);
+        } else {
+          const inp = document.createElement("input");
+          inp.type = "text";
+          inp.className = "num-in";
+          inp.placeholder = "Nhập đáp án";
+          inp.value = userVal;
+          inp.disabled = submitted;
+          inp.oninput = (e) => { answers[qIdx] = e.target.value; updateProgress(); };
+          box.appendChild(inp);
+        }
+
+        if (submitted) {
+          const fb = document.createElement("div");
+          fb.className = "fb";
+          fb.style.color = isCorrect ? "var(--ok)" : "var(--err)";
+          fb.textContent = isCorrect ? "Đúng" : `Sai • Đáp án: ${q.ans}`;
+          box.appendChild(fb);
+        }
+        list.appendChild(box);
+      });
+      updateProgress();
+    } catch (err) {
+      $("quizList").innerHTML = `<div class="err-box">Lỗi hiển thị đề: ${err.message}</div>`;
+    }
+  }
+
+  function renderHistory() {
+    let items = [];
+    try { items = JSON.parse(localStorage.getItem(HIST_KEY) || "[]"); } catch (_) {}
+    const el = $("histList");
+    if (!items.length) {
+      el.innerHTML = `<div class="sub">Chưa có lượt làm bài nào.</div>`;
+      return;
+    }
+    el.innerHTML = items.slice(0, 10).map((it) =>
+      `<div class="hist-item"><span>${it.title}</span><strong>${it.score} (${it.time})</strong></div>`
+    ).join("");
+  }
+
+  function submitExam() {
+    if (submitted) return;
+    submitted = true;
+    let right = 0;
+    const total = currentExam.questions.length;
+    currentExam.questions.forEach((q, i) => {
+      if (norm(answers[i]) === norm(q.ans)) right++;
+    });
+    const diem = ((right / total) * 10).toFixed(1);
+    const timeStr = $("timer").textContent;
+    $("status").textContent = "Đã nộp bài";
+    $("scoreBox").style.display = "inline-block";
+    $("scoreBox").textContent = `Đúng ${right}/${total} • ${diem} điểm`;
+
+    try {
+      const items = JSON.parse(localStorage.getItem(HIST_KEY) || "[]");
+      items.unshift({ title: currentExam.title, score: `${right}/${total} (${diem}đ)`, time: timeStr });
+      localStorage.setItem(HIST_KEY, JSON.stringify(items.slice(0, 20)));
+    } catch (_) {}
+    renderHistory();
+
+    // Đảo ngược ngẫu nhiên thứ tự câu hỏi sau khi nộp bài
+    order = reverseRandom(order);
+    render();
+  }
+
+  // Khởi tạo
+  const sel = $("examSelect");
+  EXAMS.forEach((e) => {
+    const o = document.createElement("option");
+    o.value = e.id;
+    o.textContent = e.title;
+    sel.appendChild(o);
+  });
+  sel.onchange = () => loadExam(sel.value, false);
+  $("btnShuffle").onclick = () => loadExam(sel.value, true);
+  $("btnReset").onclick = () => loadExam(sel.value, false);
+  $("btnSubmit").onclick = submitExam;
+  $("btnClearHist").onclick = () => {
+    try { localStorage.removeItem(HIST_KEY); } catch (_) {}
+    renderHistory();
+  };
+
+  renderHistory();
+  loadExam(EXAMS[0].id, false);
+})();
+</script>
+</body>
+</html>
